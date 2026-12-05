@@ -1,20 +1,20 @@
-// Newsletter unsubscribe endpoint for gedarealestate.ca.
+// Newsletter unsubscribe endpoint for gedarealtor.ca.
 // POST /api/unsubscribe  { email }
-// Marks the subscriber unsubscribed in the "Geda Real Estate News"
+// Marks the subscriber unsubscribed in the "Geda Realtor News"
 // Resend audience, flags them Unsubscribed in the Airtable Newsletter
 // table, and emails a notification to gedarealestate@gmail.com.
 // Secrets come from Vercel project env vars (never in this file):
 //   RESEND_API_KEY     - Resend API key with full access
-//   RESEND_AUDIENCE_ID - Resend audience id for "Geda Real Estate News"
+//   RESEND_AUDIENCE_ID - Resend audience id for "Geda Realtor News"
 //   AIRTABLE_TOKEN     - Airtable personal access token (data.records write)
 //   AIRTABLE_BASE_ID   - Airtable base id for "GEDA REAL ESTATE"
 // The Airtable update and the notification email are best-effort: the
 // unsubscribe still succeeds if either fails.
 
 const NOTIFY_TO = "gedarealestate@gmail.com";
-// Resend only sends from a verified domain. Until gedarealestate.ca is
+// Resend only sends from a verified domain. Until gedarealtor.ca is
 // verified in Resend, notifications come from its test address.
-const NOTIFY_FROM = "Geda Real Estate <onboarding@resend.dev>";
+const NOTIFY_FROM = "Geda Realtor <onboarding@resend.dev>";
 const AIRTABLE_TABLE_ID = "tblr8UJK4tQ4s7OLu"; // Newsletter table
 
 function isEmail(value) {
@@ -135,13 +135,13 @@ module.exports = async (req, res) => {
     await sendNotification(
       apiKey,
       `Newsletter unsubscribe: ${email}`,
-      `${email} unsubscribed from Geda Real Estate News on gedarealestate.ca.`
+      `${email} unsubscribed from Geda Realtor News on gedarealtor.ca.`
     );
   } catch (e) {
     console.error("Unsubscribe notification failed:", e && e.message);
   }
   try {
-    await sendSms(`Unsubscribe: ${email} left Geda Real Estate News.`);
+    await sendSms(`Unsubscribe: ${email} left Geda Realtor News.`);
   } catch (e) {
     console.error("Unsubscribe SMS failed:", e && e.message);
   }

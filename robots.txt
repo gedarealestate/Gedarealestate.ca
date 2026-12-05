@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gedarealestate.ca/sitemap.xml
+Sitemap: https://gedarealtor.ca/sitemap.xml

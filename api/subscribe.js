@@ -1,20 +1,20 @@
-// Newsletter signup endpoint for gedarealestate.ca.
+// Newsletter signup endpoint for gedarealtor.ca.
 // POST /api/subscribe  { email, firstName? }
-// Adds the subscriber to the "Geda Real Estate News" Resend audience,
+// Adds the subscriber to the "Geda Realtor News" Resend audience,
 // records them in the Airtable Newsletter table, and emails a
 // notification to gedarealestate@gmail.com.
 // Secrets come from Vercel project env vars (never in this file):
 //   RESEND_API_KEY     - Resend API key with full access
-//   RESEND_AUDIENCE_ID - Resend audience id for "Geda Real Estate News"
+//   RESEND_AUDIENCE_ID - Resend audience id for "Geda Realtor News"
 //   AIRTABLE_TOKEN     - Airtable personal access token (data.records write)
 //   AIRTABLE_BASE_ID   - Airtable base id for "GEDA REAL ESTATE"
 // The Airtable write and the notification email are best-effort: the
 // signup still succeeds if either fails, so a visitor is never blocked.
 
 const NOTIFY_TO = "gedarealestate@gmail.com";
-// Resend only sends from a verified domain. Until gedarealestate.ca is
+// Resend only sends from a verified domain. Until gedarealtor.ca is
 // verified in Resend, notifications come from its test address.
-const NOTIFY_FROM = "Geda Real Estate <onboarding@resend.dev>";
+const NOTIFY_FROM = "Geda Realtor <onboarding@resend.dev>";
 const AIRTABLE_TABLE_ID = "tblr8UJK4tQ4s7OLu"; // Newsletter table
 
 function isEmail(value) {
@@ -162,14 +162,14 @@ module.exports = async (req, res) => {
     await sendNotification(
       apiKey,
       `New newsletter subscriber: ${email}`,
-      `${firstName ? firstName + " " : ""}${email} just subscribed to Geda Real Estate News from gedarealestate.ca.`
+      `${firstName ? firstName + " " : ""}${email} just subscribed to Geda Realtor News from gedarealtor.ca.`
     );
   } catch (e) {
     console.error("Subscriber notification failed:", e && e.message);
   }
   try {
     await sendSms(
-      `New subscriber: ${firstName ? firstName + " " : ""}${email} joined Geda Real Estate News.`
+      `New subscriber: ${firstName ? firstName + " " : ""}${email} joined Geda Realtor News.`
     );
   } catch (e) {
     console.error("Subscriber SMS failed:", e && e.message);

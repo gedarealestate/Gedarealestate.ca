@@ -1,4 +1,4 @@
-// Contact form companion endpoint for gedarealestate.ca.
+// Contact form companion endpoint for gedarealtor.ca.
 // POST /api/contact  { name, email, interest, message }
 // Records the message in the Airtable Contact Us table and emails a
 // notification with the full message to gedarealestate@gmail.com.
@@ -11,9 +11,9 @@
 //   AIRTABLE_BASE_ID - Airtable base id for "GEDA REAL ESTATE"
 
 const NOTIFY_TO = "gedarealestate@gmail.com";
-// Resend only sends from a verified domain. Until gedarealestate.ca is
+// Resend only sends from a verified domain. Until gedarealtor.ca is
 // verified in Resend, notifications come from its test address.
-const NOTIFY_FROM = "Geda Real Estate <onboarding@resend.dev>";
+const NOTIFY_FROM = "Geda Realtor <onboarding@resend.dev>";
 const AIRTABLE_TABLE_ID = "tblLkZxfPtpfgZXsF"; // Contact Us table
 
 function isEmail(value) {
