@@ -2,6 +2,8 @@
 // POST /api/contact  { name, email, interest, message }
 // Records the message in the Airtable Contact Us table and emails a
 // notification with the full message to gedarealestate@gmail.com.
+// Sends the lead straight into rlpSPHERE (BoldTrail) when
+// BOLDTRAIL_API_TOKEN is set, so website leads land in her CRM.
 // This does NOT replace FormSubmit, which still delivers the message to
 // GedaRealEstate@RoyalLePage.ca. The website calls this endpoint in
 // parallel and treats its result as best-effort.
@@ -9,6 +11,8 @@
 //   RESEND_API_KEY   - Resend API key with full access
 //   AIRTABLE_TOKEN   - Airtable personal access token (data.records write)
 //   AIRTABLE_BASE_ID - Airtable base id for "GEDA REAL ESTATE"
+//   BOLDTRAIL_API_TOKEN - BoldTrail public API token (Contacts scope),
+//                         from Lead Dropbox settings in rlpSPHERE
 
 const NOTIFY_TO = "gedarealestate@gmail.com";
 // Resend only sends from a verified domain. Until gedarealtor.ca is
@@ -122,6 +126,66 @@ module.exports = async (req, res) => {
       );
     } catch (e) {
       console.error("Contact SMS failed:", e && e.message);
+    }
+  }
+
+  // Best-effort BoldTrail (rlpSPHERE) lead. Runs only when the
+  // BOLDTRAIL_API_TOKEN env var is set. Creates the contact in her
+  // rlpSPHERE CRM so website leads flow straight there. Search-first:
+  // if a contact with this email already exists, skip creation so
+  // the same person is not added twice. A failure here never blocks
+  // the reply or the email notification above.
+  const boldtrailToken = process.env.BOLDTRAIL_API_TOKEN;
+  if (boldtrailToken) {
+    try {
+      const parts = name.split(/\s+/);
+      const firstName = parts[0] || "";
+      const lastName = parts.slice(1).join(" ") || "";
+      const boldtrailHeaders = {
+        Authorization: `Bearer ${boldtrailToken}`,
+        "Content-Type": "application/json",
+        accept: "application/json",
+      };
+      let exists = false;
+      try {
+        const found = await fetch(
+          `https://api.kvcore.com/v2/public/contacts?filter[email]=${encodeURIComponent(email)}`,
+          { headers: boldtrailHeaders }
+        );
+        if (found.ok) {
+          const data = await found.json();
+          const list = Array.isArray(data)
+            ? data
+            : data.data || data.contacts || [];
+          exists = Array.isArray(list) && list.length > 0;
+        }
+      } catch (e) {
+        console.error("BoldTrail contact search failed:", e && e.message);
+      }
+      if (!exists) {
+        const created = await fetch(
+          "https://api.kvcore.com/v2/public/contact",
+          {
+            method: "POST",
+            headers: boldtrailHeaders,
+            body: JSON.stringify({
+              first_name: firstName,
+              last_name: lastName,
+              email,
+              source: "gedarealtor.ca",
+            }),
+          }
+        );
+        if (!created.ok) {
+          console.error(
+            "BoldTrail contact create failed:",
+            created.status,
+            await created.text().catch(() => "")
+          );
+        }
+      }
+    } catch (e) {
+      console.error("BoldTrail lead failed:", e && e.message);
     }
   }
 
